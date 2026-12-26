@@ -1,0 +1,4 @@
+interface:
+  display_name: "ITECH 电源控制"
+  short_description: "通过 SCPI 控制 ITECH 直流电源做开关输出、读电压电流、周期性掉电测试。"
+  default_prompt: "使用 itech-power skill，探测 ITECH 电源串口，读取状态后按需开关输出或做周期掉电测试，注意终止符必须是 CRLF。"

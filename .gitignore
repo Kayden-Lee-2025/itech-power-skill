@@ -1,0 +1,19 @@
+# Internal handoff material must never be published.
+handoff/
+
+# Do not redistribute vendor PDFs.
+*.pdf
+*.PDF
+
+# Python caches and local environments.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Local editor and OS files.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
