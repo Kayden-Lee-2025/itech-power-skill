@@ -119,6 +119,27 @@ class PowerContractTests(unittest.TestCase):
                 self.assertIsNone(re.match(r"^(?:VOLT|CURR)\s", command, re.I), command)
                 self.assertNotEqual(command.strip().upper(), "*RST")
 
+    @mock.patch("time.sleep", return_value=None)
+    def test_query_returns_empty_string_when_no_bytes_arrive(self, _sleep):
+        FakeSerial.responder = lambda _port, _command: None
+        psu = power.PSU("COM22")
+        self.addCleanup(psu.close)
+        self.assertEqual(psu.query("*IDN?"), "")
+
+    @mock.patch("time.sleep", return_value=None)
+    def test_query_returns_partial_line_on_timeout_then_reads_next_reply(self, _sleep):
+        def respond(port, command):
+            if command == "*IDN?":
+                port.input.extend(b"ITECH Elec")
+                return None  # No terminating CRLF before the timeout.
+            return DEFAULT_RESPONSES[command]
+
+        FakeSerial.responder = respond
+        psu = power.PSU("COM22")
+        self.addCleanup(psu.close)
+        self.assertEqual(psu.query("*IDN?"), "ITECH Elec")
+        self.assertEqual(psu.query("SYST:ERR?"), DEFAULT_RESPONSES["SYST:ERR?"])
+
     def test_status_uses_channel_queries_and_returns_local(self):
         code, output = self.run_main("--port", "COM22", "--status")
         self.assertEqual(code, 0)
