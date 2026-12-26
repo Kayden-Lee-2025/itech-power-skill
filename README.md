@@ -1,8 +1,17 @@
 # ITECH Power Control Skill
 
+[![CI](https://github.com/Kayden-Lee-2025/itech-power-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Kayden-Lee-2025/itech-power-skill/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-2ea44f.svg)](https://agentskills.io/)
+
 Agent skill for controlling ITECH programmable DC power supplies over SCPI (USB-CDC serial): switch output on/off, read setpoints and measurements, run power-cycling (power-loss) tests, and diagnose SCPI / panel-lock issues.
 
 一个用于控制 ITECH 可编程直流电源的 Agent Skill：通过 USB-CDC 虚拟串口发 SCPI 命令，开关输出、读实测电压/电流、做周期掉电/上电测试，并排查 SCPI 报错与面板锁死问题。
+
+![Demo: real IT-N6323A status output with serial redacted](assets/demo.png)
+
+*终端示意截图：数据来自真实 IT-N6323A 的实测输出（2026-12-26，序列号已脱敏）。只展示 `--status`；脚本不会修改 `VOLT` / `CURR` 设定。*
 
 > 非官方社区项目，与 ITECH 无隶属或背书关系。ITECH 及产品型号是其各自权利人的商标或型号名称。
 
@@ -26,6 +35,12 @@ Agent skill for controlling ITECH programmable DC power supplies over SCPI (USB-
 | 其它支持 `SKILL.md` 的 Agent/框架 | 放到其 skills 目录，或将该目录加入技能搜索路径 |
 
 `agents/openai.yaml` 是可选的 OpenAI/Codex 风格界面元数据，不影响脚本运行。DSH 会自动发现新增的本地技能；如果当前会话的目录尚未更新，开始新会话或重新载入技能即可。
+
+也可以用 Agent Skills CLI 一键安装：
+
+```bash
+npx skills add Kayden-Lee-2025/itech-power-skill -g -y
+```
 
 依赖：
 
@@ -60,9 +75,23 @@ python scripts/power.py --port COM22 --query "MEAS:VOLT? (@1)"
 
 > `--status` 和 `--query` 不会自动进入远程模式，但退出时仍会发送 `SYST:LOC`；如果电源正被其它上位机以远程模式独占，请不要用它做“纯观察”，以免归还本地模式。需要持续独占时使用 `--remote`，结束时再用 `--unlock` 归还面板。
 
+## English quick start
+
+Requirements: Python 3.10+ and `pip install pyserial`. Use a USB-CDC serial port (for example `COM22` on Windows or `/dev/ttyACM0` on Linux); the default `COM22` is the author's port, so run `--detect` first on a new machine.
+
+```bash
+python scripts/power.py --detect
+python scripts/power.py --port COM22 --status
+python scripts/power.py --port COM22 --off
+python scripts/power.py --port COM22 --on
+python scripts/power.py --port COM22 --cycle --on-sec 6 --off-sec 4 -n 3
+```
+
+The script only switches channel 1; it never changes `VOLT`/`CURR` setpoints. It verifies the setpoint is inside the 5–30 V safety window before writing, restores output `ON` after `--cycle`, and returns the front panel with `SYST:LOC` on exit. See [SKILL.md](SKILL.md) for the full safety rules and troubleshooting table.
+
 ## Tested hardware / 已验证硬件
 
-- ITECH `IT-N6323A`（三通道），固件 `1.01.1501-1.01.1301`，USB-CDC 虚拟串口，2026-11 实测。
+- ITECH `IT-N6323A`（三通道），固件 `1.01.1501-1.01.1301`，USB-CDC 虚拟串口，2026-11 至 2026-12 实测。
 - 其它型号（`IT6300` / `IT6300B` 单/双通道等）语法可能有差异：先 `*IDN?` 确认型号，用 `SYST:ERR?` 回读验证每条命令。
 
 > 当前版本只包含既有实测结论与脚本，不表示所有 ITECH 型号都已验证。没有连接真实电源时只能做静态检查，首次使用请在明确安全的负载与限流条件下复核。
@@ -89,6 +118,8 @@ python scripts/power.py --port COM22 --query "MEAS:VOLT? (@1)"
 - 英文文档与更多测试模板（掉电保存、反复重启、上下电时序扫描等）。
 
 提交 PR 时请使用[贡献模板](.github/pull_request_template.md)，附上机型、固件版本（`*IDN?` 返回）、执行的命令与 `SYST:ERR?` 实际返回。涉及命令或脚本行为的改动必须在真实硬件上复核后再合并；纯文档改动可注明无需硬件验证。
+
+CI 会在每次 push / PR 时运行离线模拟串口测试，见 [Actions](https://github.com/Kayden-Lee-2025/itech-power-skill/actions)；变更记录见 [CHANGELOG.md](CHANGELOG.md) 与 [Releases](https://github.com/Kayden-Lee-2025/itech-power-skill/releases)。
 
 ## License / 许可
 

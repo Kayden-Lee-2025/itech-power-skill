@@ -1,0 +1,46 @@
+name: Bug report / 问题报告
+description: Report a bug or wrong output in the ITECH power skill
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Before posting, remove serial numbers, private IPs, credentials and customer/project names.**
+        提交前请删除序列号、内网 IP、凭据和客户/项目名称。
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 问题描述
+      description: Include the command, expected result and actual output.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps or command to reproduce / 复现步骤或命令
+      render: shell
+  - type: input
+    id: hardware
+    attributes:
+      label: Power supply model and firmware / 电源型号与固件
+      description: Use the redacted *IDN? response, e.g. ITECH Electronics,IT-N6323A,<serial>,<firmware>
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: OS, Python version, pyserial version, USB-CDC / USBTMC / LAN / GPIB
+  - type: textarea
+    id: scpi
+    attributes:
+      label: SYST:ERR? and SYST:REM? responses / 错误与模式回读
+      description: Paste the actual read-back if available (redact private data).
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety and privacy check
+      options:
+        - label: I did not include secrets, serial numbers, customer/project data or vendor PDFs.
+          required: true
+        - label: I confirm no unsafe operation was requested or performed while reporting this issue.
+          required: true
